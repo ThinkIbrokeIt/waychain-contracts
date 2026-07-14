@@ -1,66 +1,46 @@
-## Foundry
+# WayChain Contracts — ⚠️ LEGACY / SUPERSEDED
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+> **This repository is LEGACY and SUPERSEDED. Do not treat it as "the contracts for the WayChain precompiles."**
 
-Foundry consists of:
+These Solidity contracts were the original **PulseChain-era** implementations of
+WayChain's protocol components. They are **no longer the canonical
+implementation** of anything on WayChain.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## What is canonical now?
 
-## Documentation
+WayChain's protocol is implemented **natively in Go** as **EVM precompiles**
+in [`waychain-consensus`](https://github.com/ThinkIbrokeIt/waychain-consensus)
+under `evm/`. All **27 precompiles (0x0C–0x26)** are live Go code there —
+including the token precompiles (1WAY, TaskRegistry, SWAY, SwapRoute,
+TemplateRegistry). **There is no 1:1 Solidity contract per precompile**;
+the Go precompile *is* the contract.
 
-https://book.getfoundry.sh/
+| Layer | Source of truth |
+|--------|----------------|
+| Protocol logic | `waychain-consensus/evm/` (Go precompiles) |
+| Client/node | `waychain-client` |
+| Frontend story | `waychain-site` |
+| Mobile wallet | `waychain-mobile` |
+| **These Solidity contracts** | **Reference / audit trail only** |
 
-## Usage
+## Why this repo still exists
 
-### Build
+- Cross-chain attestation compatibility
+- Readable, commented reference for what the Go precompiles implement
+- Historical record
 
-```shell
-$ forge build
-```
+## ⚠️ Critical: selector mismatch
 
-### Test
+WayChain's native EVM uses **SHA256** for ABI selectors. These Solidity
+contracts use **keccak256** (standard EVM). They will **NOT** work directly
+on WayChain mainnet without adapting all selectors to SHA256.
 
-```shell
-$ forge test
-```
+**Do NOT** deploy these `.sol` files on WayChain expecting them to function.
+See `AGENTS.md` for the full breakdown.
 
-### Format
+## Build (for reference only)
 
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
+```bash
+forge build          # Foundry (recommended)
+npx hardhat compile  # Hardhat alternative
 ```
